@@ -1,0 +1,23 @@
+# Render Blueprint for RescueFlow AI Backend (Phase 6 - Step 15)
+# Never commit secrets here; set DATABASE_URL, FRONTEND_URL, and GROQ_API_KEY
+# in the Render Dashboard Environment settings.
+services:
+  - type: web
+    name: rescueflow-ai-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: DATABASE_URL
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: GROQ_API_KEY
+        sync: false
