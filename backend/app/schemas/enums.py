@@ -44,3 +44,11 @@ class AssignmentStatus(str, Enum):
     APPROVED = "approved"
     REJECTED = "rejected"
     COMPLETED = "completed"
+
+
+class RoleRequestStatus(str, Enum):
+    """Lifecycle states for a role-elevation request."""
+
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
