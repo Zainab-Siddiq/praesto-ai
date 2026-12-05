@@ -1,8 +1,8 @@
 """
 AI Workflow Integration Seam (Phase 4 - Step 12).
 
-M1 owns this interface boundary; M2 plugs the real LangGraph workflow inside
-these two functions without changing any FastAPI endpoint or database schema.
+M1 owns this interface boundary; M2 plugs the real LangGraph workflow inside these
+two functions without changing any FastAPI endpoint or database schema.
 
 Rules enforced by this seam:
 1. Return dicts strictly matching the frozen Pydantic contracts (`AnalyzeResponse`
@@ -12,9 +12,19 @@ Rules enforced by this seam:
 3. NEVER mutate resource inventory or auto-approve assignments.
 4. On AI failure, raise `AIWorkflowError` so the API returns a controlled error
    instead of fabricating data.
+
+M2 implementation note:
+The workflows are deterministic-first and Groq-enhanced. When no Groq key is
+configured they run a pure-Python deterministic pipeline, so these functions always
+return a valid result offline and never fabricate emergency data. Groq (when
+configured) only enriches fields the deterministic pass left empty; deterministic
+safety rules can never be overridden by the LLM.
 """
 
 from typing import Any, Dict, List, Optional
+
+from app.workflows.assignment_workflow import invoke_assignment_workflow
+from app.workflows.emergency_workflow import invoke_emergency_workflow
 
 
 class AIWorkflowError(RuntimeError):
@@ -47,56 +57,16 @@ def run_emergency_workflow(message: str, context: Optional[Dict[str, Any]] = Non
             "immediate_action_required": bool,
         }
     """
-    # TODO (M2): Replace mock internals below with M2's LangGraph workflow, e.g.:
-    #   from app.workflows.emergency_workflow import invoke_emergency_workflow
-    #   return invoke_emergency_workflow(message=message, context=context or {})
-    ctx = context or {}
-    location = ctx.get("location")
-    has_location = bool(
-        isinstance(location, dict)
-        and (
-            location.get("latitude") is not None
-            or location.get("longitude") is not None
-            or location.get("address")
-        )
-    )
+    try:
+        result = invoke_emergency_workflow(message, context or {})
+    except AIWorkflowError:
+        raise
+    except Exception as exc:  # controlled failure, never fabricate data
+        raise AIWorkflowError(f"Emergency AI workflow failed: {exc}") from exc
 
-    missing_information: List[str] = []
-    if not has_location:
-        missing_information.append("location")
-
-    text = message.lower()
-
-    # Valid mock for critical fire / trapped scenarios (matches API.md & golden test)
-    if "fire" in text or "trapped" in text:
-        facts: Dict[str, Any] = {}
-        if "two" in text or "2" in text:
-            facts["people_affected"] = 2
-        if "trapped" in text:
-            facts["people_trapped"] = True
-
-        risk_indicators = ["active_fire"]
-        if "trapped" in text:
-            risk_indicators.append("people_trapped")
-
-        return {
-            "category": "fire",
-            "priority": "P1",
-            "facts": facts,
-            "risk_indicators": risk_indicators,
-            "missing_information": missing_information,
-            "immediate_action_required": True,
-        }
-
-    # Unknown facts stay missing/null — never guessed or fabricated
-    return {
-        "category": None,
-        "priority": "Unknown",
-        "facts": {},
-        "risk_indicators": [],
-        "missing_information": missing_information + ["emergency_category", "severity_details"],
-        "immediate_action_required": False,
-    }
+    if not isinstance(result, dict):
+        raise AIWorkflowError("Emergency AI workflow returned a non-dict result.")
+    return result
 
 
 def suggest_assignments(
@@ -117,7 +87,7 @@ def suggest_assignments(
 
     Returns:
         {
-            "case_id": int,
+            "case_id": int | None,
             "suggestions": [
                 {
                     "resource_id": int | None,
@@ -128,55 +98,17 @@ def suggest_assignments(
             ],
         }
     """
-    # TODO (M2): Replace mock internals below with M2's LangGraph suggestion workflow, e.g.:
-    #   from app.workflows.assignment_workflow import invoke_assignment_workflow
-    #   return invoke_assignment_workflow(
-    #       case=case,
-    #       available_resources=available_resources or [],
-    #       available_volunteers=available_volunteers or [],
-    #   )
-    case_id = _extract_case_attr(case, "id")
-    people_affected = _extract_case_attr(case, "people_affected")
-    category = (_extract_case_attr(case, "category") or "").lower()
+    try:
+        result = invoke_assignment_workflow(
+            case,
+            available_resources=available_resources or [],
+            available_volunteers=available_volunteers or [],
+        )
+    except AIWorkflowError:
+        raise
+    except Exception as exc:  # controlled failure, never fabricate data
+        raise AIWorkflowError(f"Assignment AI workflow failed: {exc}") from exc
 
-    resources = available_resources or []
-    volunteers = available_volunteers or []
-
-    # Pick a matching-category resource with stock > 0, or fall back to first stocked resource
-    chosen_resource: Optional[Dict[str, Any]] = None
-    for res in resources:
-        if res.get("available_quantity", 0) > 0 and category and res.get("category", "").lower() == category:
-            chosen_resource = res
-            break
-    if chosen_resource is None:
-        for res in resources:
-            if res.get("available_quantity", 0) > 0:
-                chosen_resource = res
-                break
-
-    # Pick first available volunteer
-    chosen_volunteer: Optional[Dict[str, Any]] = None
-    for vol in volunteers:
-        if vol.get("availability") and vol.get("status") == "available":
-            chosen_volunteer = vol
-            break
-
-    if chosen_resource is None and chosen_volunteer is None:
-        return {"case_id": case_id, "suggestions": []}
-
-    requested_qty = 0
-    if chosen_resource is not None:
-        target_qty = people_affected if (isinstance(people_affected, int) and people_affected > 0) else 2
-        requested_qty = min(target_qty, int(chosen_resource["available_quantity"]))
-
-    return {
-        "case_id": case_id,
-        "suggestions": [
-            {
-                "resource_id": chosen_resource["id"] if chosen_resource else None,
-                "volunteer_id": chosen_volunteer["id"] if chosen_volunteer else None,
-                "quantity": requested_qty,
-                "reason": "Mock suggestion based on available stock and volunteer status.",
-            }
-        ],
-    }
+    if not isinstance(result, dict) or not isinstance(result.get("suggestions"), list):
+        raise AIWorkflowError("Assignment AI workflow returned an invalid result.")
+    return result
