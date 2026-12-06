@@ -19,6 +19,7 @@ from app.models.emergency import EmergencyCase, IncidentDetail, Location
 from app.models.relief import Assignment, Resource, Volunteer
 from app.models.timeline import TimelineEvent
 from app.models.user import User
+from app.models.volunteer_link import VolunteerLink
 
 
 def _load_json(filename: str) -> List[Dict[str, Any]]:
@@ -238,15 +239,116 @@ def seed_demo_cases(
             )
 
 
+def seed_volunteer_demo(
+    db: Session,
+    users_by_role: Dict[str, User],
+    resources: List[Resource],
+    volunteers: List[Volunteer],
+) -> None:
+    """
+    Give the demo volunteer account an immediate, realistic portal experience:
+
+    - Link the `volunteer@rescueflow.local` user to the first seeded volunteer profile.
+    - Create one shared demo case (RF-DEMO-0004) with an APPROVED assignment to that
+      volunteer, so the volunteer portal has content to accept -> progress -> complete.
+
+    Idempotent: re-running `python -m app.seed` creates nothing twice.
+    """
+    volunteer_user = users_by_role.get("volunteer")
+    coordinator_user = users_by_role.get("coordinator")
+    if volunteer_user is None or not volunteers:
+        return
+
+    primary = volunteers[0]
+
+    # 1) Link the volunteer USER account to the volunteer PROFILE (one-to-one).
+    link = db.query(VolunteerLink).filter(VolunteerLink.user_id == volunteer_user.id).first()
+    if link is None:
+        db.add(VolunteerLink(user_id=volunteer_user.id, volunteer_id=primary.id))
+        db.flush()
+
+    # 2) Seed one approved demo assignment so the portal is not empty.
+    case_code = "RF-DEMO-0004"
+    if db.query(EmergencyCase).filter(EmergencyCase.case_code == case_code).first() is not None:
+        return
+
+    case = EmergencyCase(
+        case_code=case_code,
+        category="medical",
+        description="[DEMO] Elderly resident needs a first-aid check after a minor fall.",
+        priority="P3",
+        status="assigned",
+        people_affected=1,
+        is_shared=True,
+    )
+    db.add(case)
+    db.flush()
+
+    db.add(
+        IncidentDetail(
+            case_id=case.id,
+            age=72,
+            relationship="neighbor",
+            conscious=True,
+            breathing=True,
+            bleeding=False,
+            injury="possible bruised hip",
+            additional_information="Simulated demo case for the volunteer portal.",
+        )
+    )
+    db.add(
+        Location(
+            case_id=case.id,
+            latitude=24.8615,
+            longitude=67.0025,
+            address="27 Demo Maple Avenue, Sector 4",
+            shared_by_user=True,
+        )
+    )
+
+    resource = resources[0] if resources else None
+    assignment = Assignment(
+        case_id=case.id,
+        volunteer_id=primary.id,
+        resource_id=resource.id if resource else None,
+        quantity=1 if resource else 0,
+        status="approved",
+        approved_by=coordinator_user.id if coordinator_user else None,
+    )
+    db.add(assignment)
+
+    # Mark the volunteer as currently assigned (the portal's complete action frees them).
+    primary.availability = False
+    primary.status = "assigned"
+
+    for event_type, description in (
+        ("case_created", f"Demo case {case.case_code} created"),
+        ("case_shared", f"Demo case {case.case_code} shared with coordinators"),
+        (
+            "assignment_approved",
+            f"Demo assignment approved for volunteer '{primary.name}' (portal demo)",
+        ),
+    ):
+        db.add(
+            TimelineEvent(
+                case_id=case.id,
+                event_type=event_type,
+                description=description,
+                created_by="seed",
+            )
+        )
+
+
 def run_seed() -> None:
     """Create tables if needed and populate all fictional seed data."""
     init_db()
     db = SessionLocal()
     try:
-        seed_users(db)
+        users_by_role = seed_users(db)
         resources = seed_resources(db)
         volunteers = seed_volunteers(db)
         seed_demo_cases(db, resources, volunteers)
+        seed_volunteer_demo(db, users_by_role, resources, volunteers)
         db.commit()
         print("Seed data loaded successfully.")
     except Exception:

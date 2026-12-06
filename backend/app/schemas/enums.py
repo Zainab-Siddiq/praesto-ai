@@ -52,3 +52,18 @@ class RoleRequestStatus(str, Enum):
     PENDING = "pending"
     APPROVED = "approved"
     REJECTED = "rejected"
+
+
+class VolunteerStage(str, Enum):
+    """
+    Volunteer-reported progress on a coordinator-APPROVED assignment.
+
+    This is the field-response lifecycle a volunteer drives themselves; it never
+    changes inventory or approves anything (that stays coordinator-only).
+    """
+
+    ACCEPTED = "accepted"
+    DECLINED = "declined"
+    EN_ROUTE = "en_route"
+    ON_SCENE = "on_scene"
+    COMPLETED = "completed"

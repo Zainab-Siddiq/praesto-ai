@@ -15,6 +15,7 @@ from app.api.auth import router as auth_router
 from app.api.coordinator import router as coordinator_router
 from app.api.emergency import router as emergency_router
 from app.api.facilities import router as facilities_router
+from app.api.volunteer import router as volunteer_router
 from app.config import settings
 
 app = FastAPI(
@@ -48,3 +49,4 @@ app.include_router(auth_router)
 app.include_router(emergency_router)
 app.include_router(coordinator_router)
 app.include_router(facilities_router)
+app.include_router(volunteer_router)

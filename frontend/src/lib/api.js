@@ -16,13 +16,23 @@ api.interceptors.response.use(
   (e) => {
     if (e.response?.status === 401) {
       const p = location.pathname;
+      const clear = () => {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
+      };
       if (p.startsWith('/citizen') && !p.startsWith('/citizen/auth')) {
-        localStorage.removeItem(TOKEN_KEY);
-        localStorage.removeItem(USER_KEY);
+        clear();
         location.href = '/citizen/auth';
-      } else if (!p.startsWith('/login') && !p.startsWith('/citizen') && p !== '/') {
-        localStorage.removeItem(TOKEN_KEY);
-        localStorage.removeItem(USER_KEY);
+      } else if (p.startsWith('/volunteer') && !p.startsWith('/volunteer/auth')) {
+        clear();
+        location.href = '/volunteer/auth';
+      } else if (
+        !p.startsWith('/login') &&
+        !p.startsWith('/citizen') &&
+        !p.startsWith('/volunteer') &&
+        p !== '/'
+      ) {
+        clear();
         location.href = '/login';
       }
     }

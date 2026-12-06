@@ -38,6 +38,9 @@ export default function Home() {
             <Link to="/citizen/auth" className="btn-ghost !py-2">
               Citizen Portal
             </Link>
+            <Link to="/volunteer/auth" className="btn-ghost !py-2">
+              Volunteer
+            </Link>
             <Link to="/login" className="btn-primary !py-2">
               Coordinator Desk
             </Link>
@@ -114,6 +117,23 @@ export default function Home() {
                     </p>
                     <p className="mt-0.5 text-xs text-navy/70">
                       Report an incident, view AI triage &amp; safety guidance, share with consent.
+                    </p>
+                  </div>
+                  <span className="rounded-xl bg-orange-soft px-3 py-1.5 text-xs font-bold text-orange-deep transition group-hover:bg-orange group-hover:text-white">
+                    Enter →
+                  </span>
+                </Link>
+
+                <Link
+                  to="/volunteer/auth"
+                  className="interactive-card group flex items-center justify-between gap-3 !p-4"
+                >
+                  <div>
+                    <p className="font-display text-base font-extrabold text-navy group-hover:text-orange">
+                      Module C · Volunteer Responder
+                    </p>
+                    <p className="mt-0.5 text-xs text-navy/70">
+                      See coordinator-approved tasks, accept, update progress &amp; mark complete.
                     </p>
                   </div>
                   <span className="rounded-xl bg-orange-soft px-3 py-1.5 text-xs font-bold text-orange-deep transition group-hover:bg-orange group-hover:text-white">
