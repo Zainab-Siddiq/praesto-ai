@@ -1,0 +1,86 @@
+@import 'leaflet/dist/leaflet.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-cream text-ink font-sans antialiased selection:bg-orange/20 selection:text-ink;
+    background-image:
+      radial-gradient(at 10% 10%, rgba(220, 230, 245, 0.75) 0px, transparent 55%),
+      radial-gradient(at 90% 15%, rgba(251, 227, 210, 0.65) 0px, transparent 50%),
+      radial-gradient(at 50% 95%, rgba(220, 230, 245, 0.5) 0px, transparent 55%);
+    background-attachment: fixed;
+  }
+  h1, h2, h3, h4 { @apply font-display tracking-tight; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-orange; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold
+      transition-all duration-200 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-orange text-white shadow-md shadow-orange/20
+      hover:-translate-y-0.5 hover:bg-orange-deep hover:shadow-lg hover:shadow-orange/30;
+  }
+  .btn-navy {
+    @apply btn bg-navy text-cream shadow-md shadow-navy/20
+      hover:-translate-y-0.5 hover:bg-ink hover:shadow-lg;
+  }
+  .btn-ghost {
+    @apply btn border border-navy/25 bg-white/60 text-navy backdrop-blur-sm
+      hover:-translate-y-0.5 hover:border-navy/40 hover:bg-sky/60;
+  }
+  .field {
+    @apply w-full rounded-xl border border-navy/20 bg-white/80 px-3.5 py-2.5 text-sm text-ink
+      backdrop-blur-sm transition-all duration-200
+      placeholder:text-navy/40 focus:border-orange focus:bg-white focus:outline-none focus:ring-4 focus:ring-orange/15;
+  }
+  .panel {
+    @apply rounded-2xl border border-white/70 bg-white/75 p-5 shadow-sm shadow-navy/5 backdrop-blur-md
+      transition-all duration-300 ease-out;
+  }
+  .glass-card {
+    @apply rounded-2xl border border-white/80 bg-white/70 p-6 shadow-lg shadow-navy/5 backdrop-blur-xl
+      transition-all duration-300 ease-out;
+  }
+  .glass-dark {
+    @apply rounded-2xl border border-white/15 bg-navy/90 text-cream shadow-xl shadow-ink/20 backdrop-blur-xl;
+  }
+  .interactive-card {
+    @apply panel hover:-translate-y-0.5 hover:border-orange/50 hover:bg-white/90 hover:shadow-md hover:shadow-navy/10;
+  }
+  .animate-fade-up {
+    animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .animate-fade-in {
+    animation: fadeIn 0.35s ease-out both;
+  }
+  .animate-float {
+    animation: floatSlow 5s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

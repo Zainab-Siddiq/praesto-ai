@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fac-001",
+    "name": "Central Relief Medical Center (Demo)",
+    "type": "hospital",
+    "address": "100 Civic Center Blvd, Demo District",
+    "latitude": 24.8615,
+    "longitude": 67.0099,
+    "phone": "+1-555-0200",
+    "verified": true
+  },
+  {
+    "id": "fac-002",
+    "name": "Northside Community Shelter (Demo)",
+    "type": "shelter",
+    "address": "42 Harbor View Ave, Demo District",
+    "latitude": 24.8720,
+    "longitude": 67.0210,
+    "phone": "+1-555-0201",
+    "verified": true
+  },
+  {
+    "id": "fac-003",
+    "name": "South Sector Fire & Rescue Post (Demo)",
+    "type": "fire_station",
+    "address": "18 Industrial Park Rd, Demo District",
+    "latitude": 24.8490,
+    "longitude": 66.9980,
+    "phone": "+1-555-0202",
+    "verified": true
+  }
+]
