@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Drinking Water",
+    "category": "water",
+    "quantity": 100,
+    "available_quantity": 100,
+    "location": "Demo Central Relief Depot"
+  },
+  {
+    "name": "Food Package",
+    "category": "food",
+    "quantity": 50,
+    "available_quantity": 50,
+    "location": "Demo Central Relief Depot"
+  },
+  {
+    "name": "First Aid Medical Kit",
+    "category": "medical",
+    "quantity": 30,
+    "available_quantity": 30,
+    "location": "Demo North Aid Hub"
+  },
+  {
+    "name": "Thermal Emergency Blanket",
+    "category": "shelter",
+    "quantity": 80,
+    "available_quantity": 80,
+    "location": "Demo Central Relief Depot"
+  },
+  {
+    "name": "Portable Fire Extinguisher",
+    "category": "fire",
+    "quantity": 20,
+    "available_quantity": 20,
+    "location": "Demo South Station"
+  }
+]

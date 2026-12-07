@@ -1,0 +1,29 @@
+[
+  {
+    "name": "Demo Volunteer Alex",
+    "phone": "+1-555-0141",
+    "skills": ["first_aid", "triage"],
+    "latitude": 24.8610,
+    "longitude": 67.0020,
+    "availability": true,
+    "status": "available"
+  },
+  {
+    "name": "Demo Volunteer Sam",
+    "phone": "+1-555-0142",
+    "skills": ["search_rescue", "fire_safety"],
+    "latitude": 24.8650,
+    "longitude": 67.0150,
+    "availability": true,
+    "status": "available"
+  },
+  {
+    "name": "Demo Volunteer Jordan",
+    "phone": "+1-555-0143",
+    "skills": ["logistics", "water_distribution"],
+    "latitude": 24.8550,
+    "longitude": 66.9950,
+    "availability": true,
+    "status": "available"
+  }
+]
